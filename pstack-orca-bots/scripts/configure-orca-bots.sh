@@ -37,7 +37,9 @@ Options:
                      orca-harness-adapter.md, docs/harness/antigravity.md, and
                      its mapped pstack skills into ~/.orca/bots/<name>/skills/.
   --link-souls       (Local single-machine dev) Symlink SOUL.md to this pack's
-                     bots/<name>/SOUL.md (backs up non-symlink SOUL.md once).
+                     bots/<name>/SOUL.md (backs up non-symlink SOUL.md once)
+                     and still sync orca-harness-adapter.md,
+                     docs/harness/antigravity.md, and mapped skills/.
   --with-coach-cron  Also create a repo-agnostic weekly automation for `coach`
                      (Fridays 18:00 local time, results to chat) if `coach` exists.
   --dry-run          Validate sources and print planned actions without modifying
@@ -99,16 +101,16 @@ bot_exists() {
 bot_skills() {
   case "$1" in
     triage)
-      echo "poteto-mode reframe sharpen unslop how why blast-radius architect arena interrogate principle-model-the-domain principle-foundational-thinking"
+      echo "poteto-mode reframe sharpen unslop how why blast-radius architect arena interrogate in-your-own-words principle-model-the-domain principle-foundational-thinking principle-exhaust-the-design-space principle-sequence-verifiable-units principle-prove-it-works principle-redesign-from-first-principles principle-separate-before-serializing-shared-state principle-laziness-protocol"
       ;;
     builder)
-      echo "poteto-mode architect arena tdd no-comments unslop technical-writing benchmark-checklist principle-model-the-domain principle-sequence-verifiable-units principle-prove-it-works principle-guard-the-context-window principle-fix-root-causes"
+      echo "poteto-mode architect arena interrogate tdd no-comments unslop technical-writing benchmark-checklist figure-it-out show-me-your-work in-your-own-words why principle-model-the-domain principle-sequence-verifiable-units principle-prove-it-works principle-guard-the-context-window principle-fix-root-causes principle-foundational-thinking principle-laziness-protocol principle-redesign-from-first-principles principle-subtract-before-you-add principle-migrate-callers-then-delete-legacy-apis principle-minimize-reader-load principle-build-the-lever principle-separate-before-serializing-shared-state principle-encode-lessons-in-structure principle-never-block-on-the-human"
       ;;
     reviewer)
-      echo "poteto-mode swarm interrogate no-comments blast-radius benchmark-checklist principle-prove-it-works principle-test-behavior-not-implementation"
+      echo "poteto-mode swarm interrogate arena no-comments blast-radius benchmark-checklist architect how why unslop in-your-own-words principle-prove-it-works principle-test-behavior-not-implementation principle-fix-root-causes principle-redesign-from-first-principles principle-separate-before-serializing-shared-state principle-laziness-protocol"
       ;;
     coach)
-      echo "poteto-mode reflect correct automate-me create-verification-skill maintain-verification-skill unslop principle-encode-lessons-in-structure principle-laziness-protocol"
+      echo "poteto-mode reflect correct automate-me create-verification-skill maintain-verification-skill unslop arena principle-encode-lessons-in-structure principle-laziness-protocol principle-prove-it-works principle-redesign-from-first-principles principle-separate-before-serializing-shared-state"
       ;;
     *)
       echo ""
@@ -186,43 +188,37 @@ preflight_copy_bundles() {
   fi
 }
 
-copy_bundle() {
+sync_support_files() {
   local name="$1"
-  local soul_src="${PACK_ROOT}/bots/${name}/SOUL.md"
   local adapter_src="${PACK_ROOT}/adapters/orca-harness-adapter.md"
   local harness_src="${PSTACK_ROOT}/docs/harness/antigravity.md"
   local skills_src="${PSTACK_ROOT}/skills"
   local dir="${HOME}/.orca/bots/${name}"
-  local soul_dst="${dir}/SOUL.md"
   local adapter_dst="${dir}/orca-harness-adapter.md"
   local harness_dst="${dir}/docs/harness/antigravity.md"
   local skills_dst="${dir}/skills"
-
-  if [[ ! -d "$dir" ]]; then
-    echo "[WARN] Bot dir not found for '${name}': ${dir} (skipping copy)"
-    return 0
-  fi
+  local mapped_skills
+  mapped_skills="$(bot_skills "$name")"
 
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    echo "[DRY-RUN] Would copy ${soul_src} -> ${soul_dst}"
     echo "[DRY-RUN] Would copy ${adapter_src} -> ${adapter_dst}"
     echo "[DRY-RUN] Would copy ${harness_src} -> ${harness_dst}"
-    local skill count=0
-    for skill in $(bot_skills "$name"); do
+    local skill count=0 existing entry
+    for skill in $mapped_skills; do
       count=$((count + 1))
     done
     echo "[DRY-RUN] Would sync ${count} skills into ${skills_dst}/"
+    if [[ -d "$skills_dst" ]]; then
+      for entry in "${skills_dst}"/*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        existing="$(basename "$entry")"
+        if [[ " ${mapped_skills} " != *" ${existing} "* ]]; then
+          echo "[DRY-RUN] Would prune stale skill dir ${entry}"
+        fi
+      done
+    fi
     return 0
   fi
-
-  if [[ -L "$soul_dst" ]]; then
-    rm "$soul_dst"
-  elif [[ -e "$soul_dst" && ! -e "${soul_dst}.bak" ]]; then
-    cp -p "$soul_dst" "${soul_dst}.bak"
-    echo "[BAK]  Backed up existing ${soul_dst} -> ${soul_dst}.bak"
-  fi
-  cp "$soul_src" "$soul_dst"
-  echo "[COPY] ${soul_dst}"
 
   if [[ -L "$adapter_dst" ]]; then
     rm "$adapter_dst"
@@ -239,9 +235,8 @@ copy_bundle() {
 
   mkdir -p "$skills_dst"
 
-  local skill
-  local count=0
-  for skill in $(bot_skills "$name"); do
+  local skill count=0
+  for skill in $mapped_skills; do
     local src_dir="${skills_src}/${skill}"
     local dst_dir="${skills_dst}/${skill}"
     rm -rf "$dst_dir"
@@ -251,6 +246,43 @@ copy_bundle() {
     count=$((count + 1))
   done
   echo "[COPY] Synced ${count} skills into ${skills_dst}/"
+
+  local entry existing
+  for entry in "${skills_dst}"/*; do
+    [[ -e "$entry" || -L "$entry" ]] || continue
+    existing="$(basename "$entry")"
+    if [[ " ${mapped_skills} " != *" ${existing} "* ]]; then
+      rm -rf "$entry"
+      echo "[PRUNE] Removed stale skill dir ${entry}"
+    fi
+  done
+}
+
+copy_bundle() {
+  local name="$1"
+  local soul_src="${PACK_ROOT}/bots/${name}/SOUL.md"
+  local dir="${HOME}/.orca/bots/${name}"
+  local soul_dst="${dir}/SOUL.md"
+
+  if [[ ! -d "$dir" ]]; then
+    echo "[WARN] Bot dir not found for '${name}': ${dir} (skipping copy)"
+    return 0
+  fi
+
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    echo "[DRY-RUN] Would copy ${soul_src} -> ${soul_dst}"
+  else
+    if [[ -L "$soul_dst" ]]; then
+      rm "$soul_dst"
+    elif [[ -e "$soul_dst" && ! -e "${soul_dst}.bak" ]]; then
+      cp -p "$soul_dst" "${soul_dst}.bak"
+      echo "[BAK]  Backed up existing ${soul_dst} -> ${soul_dst}.bak"
+    fi
+    cp "$soul_src" "$soul_dst"
+    echo "[COPY] ${soul_dst}"
+  fi
+
+  sync_support_files "$name"
 }
 
 link_soul() {
@@ -265,14 +297,16 @@ link_soul() {
   fi
   if [[ "$DRY_RUN" -eq 1 ]]; then
     echo "[DRY-RUN] Would symlink ${dst} -> ${src}"
-    return 0
+  else
+    if [[ -e "$dst" && ! -L "$dst" && ! -e "${dst}.bak" ]]; then
+      cp -p "$dst" "${dst}.bak"
+      echo "[BAK]  Backed up existing ${dst} -> ${dst}.bak"
+    fi
+    ln -sf "$src" "$dst"
+    echo "[LINK] ${dst} -> ${src}"
   fi
-  if [[ -e "$dst" && ! -L "$dst" && ! -e "${dst}.bak" ]]; then
-    cp -p "$dst" "${dst}.bak"
-    echo "[BAK]  Backed up existing ${dst} -> ${dst}.bak"
-  fi
-  ln -sf "$src" "$dst"
-  echo "[LINK] ${dst} -> ${src}"
+
+  sync_support_files "$name"
 }
 
 configure_bot() {
@@ -322,7 +356,7 @@ EOF
 echo "=== Configuring repo-agnostic pstack Orca bots (shipper excluded) ==="
 echo ""
 
-if [[ "$COPY_BUNDLES" -eq 1 ]]; then
+if [[ "$COPY_BUNDLES" -eq 1 || "$LINK_SOULS" -eq 1 ]]; then
   preflight_copy_bundles
 fi
 
@@ -344,7 +378,31 @@ configure_bot \
 
 if [[ "$WITH_COACH_CRON" -eq 1 ]]; then
   if bot_exists "coach"; then
-    if [[ "$DRY_RUN" -eq 1 ]]; then
+    EXISTING_CRON_ID="$(orca automations list --json | python3 -c '
+import json, sys
+try:
+    data = json.loads(sys.stdin.read())
+except json.JSONDecodeError as exc:
+    print(f"ERROR: Failed to parse `orca automations list --json`: {exc}", file=sys.stderr)
+    sys.exit(1)
+if data.get("ok") is False:
+    err = data.get("error") or data
+    print(f"ERROR: `orca automations list --json` failed: {err}", file=sys.stderr)
+    sys.exit(1)
+res = data.get("result", {})
+entries = list(res.get("automations") or []) + list(res.get("items") or [])
+for entry in entries:
+    if isinstance(entry, dict) and entry.get("name") == "pstack-weekly-reflect":
+        print(entry.get("id") or "existing")
+        break
+')"
+    if [[ -n "$EXISTING_CRON_ID" ]]; then
+      if [[ "$DRY_RUN" -eq 1 ]]; then
+        echo "[DRY-RUN] Weekly coach automation 'pstack-weekly-reflect' already exists (id: ${EXISTING_CRON_ID}); would skip creation."
+      else
+        echo "[OK]   Weekly coach automation 'pstack-weekly-reflect' already exists (id: ${EXISTING_CRON_ID}); skipping creation."
+      fi
+    elif [[ "$DRY_RUN" -eq 1 ]]; then
       echo "[DRY-RUN] Would create weekly automation 'pstack-weekly-reflect' (Fri 18:00)"
     else
       echo "[CRON] Creating weekly repo-agnostic automation for 'coach' (Fri 18:00)..."
@@ -353,7 +411,7 @@ if [[ "$WITH_COACH_CRON" -eq 1 ]]; then
         --bot coach \
         --trigger weekly --day 5 --time 18:00 \
         --runs-in new --results-to chat \
-        --prompt "Use orca search to review this week's failed, retried, or BLOCKed bot/worker runs across all workspaces. Follow pstack reflect + principle-encode-lessons-in-structure to propose durable verification skills, lint/check rules, or minimal SOUL.md diffs via Needs you."
+        --prompt "First run orca search --index-status --json. If enabled, use orca search to review this week's failed, retried, or BLOCKed bot/worker runs across all workspaces; otherwise tell the owner to enable Settings -> Agent Session History in Orca and fall back to orca bot item list --all, orca worktree ps, and memory/ notes. Follow pstack reflect + principle-encode-lessons-in-structure to propose durable verification skills, lint/check rules, or minimal SOUL.md/adapter diffs under <repo>/pstack-orca-bots/ via Needs you (orca bot item add if needed, then orca bot item set <id> --status needs-you --comment '...' --ask '...')."
       echo "[OK]   Weekly coach automation created."
     fi
   else

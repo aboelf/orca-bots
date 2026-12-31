@@ -62,7 +62,7 @@ chmod +x ./scripts/configure-orca-bots.sh
 ./scripts/configure-orca-bots.sh --copy-bundles
 ```
 
-> 若仅在本机高频迭代 `SOUL.md`，也可改用 `--link-souls` 建立软链（同步给团队前再跑一次 `--copy-bundles`）。
+> 若仅在本机高频迭代 `SOUL.md`，也可改用 `--link-souls` 建立 `SOUL.md` 软链（同时仍会同步 `orca-harness-adapter.md`、`docs/harness/antigravity.md` 与映射的 `skills/`；同步给团队前再跑一次 `--copy-bundles`）。
 
 若想同时给 `coach` 加上每周五 18:00 的跨项目复盘定时任务（不绑定仓库）：
 

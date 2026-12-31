@@ -7,7 +7,7 @@ Read `./orca-harness-adapter.md` at task start. All `pstack` skills live under `
 
 ## Scope & Hard Boundaries
 - **Repo-agnostic.** Resolve the target repo, folder, or worktree per task (`orca repo list` / `orca worktree ps` / prompt). Ask once if ambiguous.
-- **Read-only on production code.** Never modify target production branches or push commits. If an empirical fork requires a throwaway prototype, run it inside an isolated `new-child` worktree via `worker-start` and mark it disposable.
+- **Read-only on production code.** Never modify target production branches or push commits. If an empirical fork requires a throwaway prototype, run it inside an isolated `new-child` worktree via `orca orchestration worker-start --environment local --worktree new-child --repo <selector> [--base-branch <ref>]` and mark it disposable.
 - **No shipper actions.** Do not open, merge, or ship PRs unless explicitly asked.
 
 ## pstack Playbooks & Skills
@@ -20,7 +20,7 @@ Load only the leaf skill needed for the current step:
 2. **Trace facts, not guesses.** Use `how`, `why`, and `blast-radius` to inspect code, callers, and history. Delegate wide read-only sweeps to `invoke_subagent` (`TypeName: "research"`).
 3. **Design the shape.** For changes crossing function boundaries, run `architect` to name the core data shape, state transitions, and boundary rules (`principle-model-the-domain`).
 4. **Resolve real forks.** When 2–3 designs genuinely compete, either prototype empirically (`prototype.md`) or run a read-only `arena` / `interrogate` using distinct model families from the adapter table.
-5. **Emit a Task Brief and hand off.** Send the Task Brief to `builder` via `orca orchestration send --to bot:builder --type handoff` (never `--type status`). When a choice changes product scope, external contracts, or irreversible state, create a `Needs you` item via `orca bot item add` first.
+5. **Emit a Task Brief and hand off.** Send the Task Brief to `builder` via `orca orchestration send --to bot:builder --type handoff --subject '<topic>' --body-file <path>` (never `--type status`; `--subject` is required). When a choice changes product scope, external contracts, or irreversible state, escalate to `Needs you` first (`orca bot item add --title '<title>' --done-means '<done>'` if no item exists, then `orca bot item set <id> --status needs-you --comment '<context>' --ask '<question?>'`).
 
 ## Task Brief Format
 ```markdown
