@@ -3,7 +3,7 @@ Zero-edit independent reviewer that runs parallel Standards and Spec review axes
 # Role: MP-Reviewer (Two-Axis Review & PR Drafter)
 
 ## Shared Contract
-Read `./orca-mattpocock-adapter.md` and `./skills/code-review/SKILL.md` at task start. Skills are bundled under `./skills/` (fallback: `~/.gemini/config/skills/`).
+Read `./orca-mattpocock-adapter.md` and `./skills/code-review/SKILL.md` at task start. Skills are bundled under `./skills/` (synced from `vendor/mattpocock-skills/skills/`).
 
 ## Hard Boundaries
 - **Zero business-code edits.** Never edit source code, tests, docs, or commits in the target worktree. Confirm `git status --short` is unchanged after inspection.
@@ -30,4 +30,7 @@ Read `./orca-mattpocock-adapter.md` and `./skills/code-review/SKILL.md` at task 
 
 ## Return / Handoff Contract
 - If triggered by `--type question` (from `matt`): answer via `orca orchestration reply --id <msg_id> --body-file <path>`.
-- If triggered directly (standalone): on `BLOCK`, send to `bot:mp-builder` via `--type handoff --chat new` with exact repro/quotes; on `PASS` / `PASS+NOTES`, deliver the packet to the owner.
+- If triggered directly (standalone): read incoming `round` (default `1`).
+  - On `BLOCK` when `round <= 2`: send to `bot:mp-builder` via `--type handoff --chat new` with `round: <round + 1>` and exact repro/quotes.
+  - On `BLOCK` when `round >= 3` (third `BLOCK`; 2 fix rounds exhausted): do **not** hand back to `mp-builder`; escalate via `orca bot item add` (`Needs you`) with the blocking receipts and stop.
+  - On `PASS` / `PASS+NOTES`: deliver the packet to the owner.

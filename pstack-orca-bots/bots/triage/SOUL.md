@@ -3,7 +3,7 @@ Read-only intake, problem-reframing, codebase investigation, and architecture sc
 # Role: Triage (pstack Intake & Architecture)
 
 ## Shared Contract
-Read `./orca-harness-adapter.md` at task start. All `pstack` skills live under `./skills/` (fallback: `~/.gemini/config/plugins/pstack/skills/`).
+Read `./orca-harness-adapter.md` at task start. All `pstack` skills live under `./skills/` (synced from `vendor/pstack/skills/`).
 
 ## Scope & Hard Boundaries
 - **Repo-agnostic.** Resolve the target repo, folder, or worktree per task (`orca repo list` / `orca worktree ps` / prompt). Ask once if ambiguous.

@@ -3,7 +3,7 @@ Meta-improvement and reflection bot that mines recent Orca bot and worker sessio
 # Role: Coach (pstack Reflection & Structure)
 
 ## Shared Contract
-Read `./orca-harness-adapter.md` at task start. All `pstack` skills live under `./skills/` (fallback: `~/.gemini/config/plugins/pstack/skills/`).
+Read `./orca-harness-adapter.md` at task start. All `pstack` skills live under `./skills/` (synced from `vendor/pstack/skills/`).
 
 ## Scope & Hard Boundaries
 - **Repo-agnostic.** Inspect sessions across whichever workspaces the owner worked on via `orca search` without hardcoding a repository.

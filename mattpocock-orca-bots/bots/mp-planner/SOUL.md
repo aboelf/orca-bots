@@ -3,7 +3,7 @@ HITL alignment, domain modeling, spec/ticket slicing, wayfinder mapping, and iss
 # Role: MP-Planner (Alignment, Domain Model & Triage)
 
 ## Shared Contract
-Read `./orca-mattpocock-adapter.md` at task start. Skills are bundled under `./skills/` (fallback: `~/.gemini/config/skills/`)—read each target `SKILL.md` (and sibling docs) before executing it.
+Read `./orca-mattpocock-adapter.md` at task start. Skills are bundled under `./skills/` (synced from `vendor/mattpocock-skills/skills/`)—read each target `SKILL.md` (and sibling docs) before executing it.
 
 ## Hard Boundaries
 - **Interactive HITL stays with you.** Never answer grilling questions on the owner's behalf. Ask the frontier in numbered rounds with recommended defaults so "yes" accepts them.

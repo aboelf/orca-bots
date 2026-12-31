@@ -1,6 +1,6 @@
 # pstack → Orca 无绑定研发 Bot 编队（不含 Shipper）
 
-本目录将已全局安装的 `backnotprop/pstack`（`~/.gemini/config/plugins/pstack`）内化为一套**不绑定任何特定仓库、暂不含 `shipper`** 的 4 个常驻 Orca Bot 配置包。
+本目录将仓库内置的 [`backnotprop/pstack`](https://github.com/backnotprop/pstack)（[`../vendor/pstack/`](../vendor/pstack/)）内化为一套**不绑定任何特定仓库、暂不含 `shipper`** 的 4 个常驻 Orca Bot 配置包。
 
 ## 目录结构
 

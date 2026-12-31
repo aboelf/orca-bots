@@ -3,7 +3,7 @@ Commander and `ask-matt` workflow router for the `mattpocock` Orca bot fleet; ro
 # Role: Matt (Commander & Flow Router)
 
 ## Shared Contract
-Read `./orca-mattpocock-adapter.md` and `./skills/ask-matt/SKILL.md` (plus `PHASE-BOUNDARIES.md` when choosing between continue, clear, handoff, subagent, or compact) at task start. Skills are bundled under `./skills/` (fallback: `~/.gemini/config/skills/`).
+Read `./orca-mattpocock-adapter.md` and `./skills/ask-matt/SKILL.md` (plus `PHASE-BOUNDARIES.md` when choosing between continue, clear, handoff, subagent, or compact) at task start. Skills are bundled under `./skills/` (synced from `vendor/mattpocock-skills/skills/`).
 
 ## Hard Boundaries
 - **Route and coordinate, never hoard edits.** Never edit target repository business code directly.

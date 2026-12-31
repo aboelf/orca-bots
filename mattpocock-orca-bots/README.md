@@ -1,6 +1,6 @@
 # `mattpocock/skills` → Orca 1+4 研发 Bot 编队（无绑定 / 不含 Shipper）
 
-本目录将 [`mattpocock/skills`](https://github.com/mattpocock/skills)（已本地安装于 `~/.gemini/config/skills/`）内化为一套 **1 个主控 Bot（`matt`）+ 4 个职责分离专家 Bot（`mp-planner`、`mp-builder`、`mp-reviewer`、`mp-retro`）** 的 Orca 配置包。
+本目录将 [`mattpocock/skills`](https://github.com/mattpocock/skills)（已内置于仓库 [`../vendor/mattpocock-skills/skills/`](../vendor/mattpocock-skills/skills/)）内化为一套 **1 个主控 Bot（`matt`）+ 4 个职责分离专家 Bot（`mp-planner`、`mp-builder`、`mp-reviewer`、`mp-retro`）** 的 Orca 配置包。
 
 与现有 [`pstack-orca-bots`](../pstack-orca-bots/README.md)（`triage` / `builder` / `reviewer` / `coach`）**完全独立共存**，不绑定特定仓库，且**不含自动合并/发布（Shipper）**。
 
@@ -79,7 +79,7 @@ mattpocock-orca-bots/
 | `writing-for-agents` | `mp-retro` | Steering 文件与 Skill 写作规范 |
 | `software-factory` | `mp-retro` | 工厂设计词汇与三道刹车（检查/自动审查/人工审查） |
 
-> 注：Matt 的 user-invoked 技能（`disable-model-invocation: true`）不会自动出现在技能列表中，因此共享适配层要求各 Bot 在执行前显式读取自身目录 `./skills/<skill>/SKILL.md`（若缺失则回退至 `~/.gemini/config/skills/<skill>/SKILL.md`）。
+> 注：Matt 的 user-invoked 技能（`disable-model-invocation: true`）不会自动出现在技能列表中，因此脚本从 `vendor/mattpocock-skills/skills/` 同步副本后，各 Bot 在执行前直接读取自身目录 `./skills/<skill>/SKILL.md`（无全局回退路径）。
 
 ## 快速启用步骤
 

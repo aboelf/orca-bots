@@ -3,13 +3,7 @@ set -euo pipefail
 
 PACK_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_ROOT="$(cd "${PACK_ROOT}/.." && pwd)"
-if [[ -n "${PSTACK_ROOT:-}" ]]; then
-  :
-elif [[ -d "${REPO_ROOT}/vendor/pstack" ]]; then
-  PSTACK_ROOT="${REPO_ROOT}/vendor/pstack"
-else
-  PSTACK_ROOT="${HOME}/.gemini/config/plugins/pstack"
-fi
+PSTACK_ROOT="${PSTACK_ROOT:-${REPO_ROOT}/vendor/pstack}"
 COPY_BUNDLES=0
 LINK_SOULS=0
 WITH_COACH_CRON=0
@@ -50,8 +44,8 @@ Options:
                      ~/.orca/bots/ or calling `orca bot set`.
 
 Environment:
-  PSTACK_ROOT        Override pstack repo root. Defaults to <repo>/vendor/pstack
-                     when present, otherwise ~/.gemini/config/plugins/pstack.
+  PSTACK_ROOT        Override pstack repo root. Defaults strictly to
+                     <repo>/vendor/pstack (no global fallback).
 EOF
       exit 0
       ;;

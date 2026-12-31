@@ -51,11 +51,8 @@ Options:
                      modifying ~/.orca/bots/ or calling `orca bot set`.
 
 Environment:
-  SKILLS_SRC         Override skill source root. When unset, skills are resolved
-                     in order from:
-                       1) <repo>/vendor/mattpocock-skills/skills
-                       2) ~/.agents/skills
-                       3) ~/.gemini/config/skills
+  SKILLS_SRC         Override skill source root. Defaults strictly to
+                     <repo>/vendor/mattpocock-skills/skills (no global fallback).
                      Both flat (<root>/<skill>/SKILL.md) and categorized
                      (<root>/<category>/<skill>/SKILL.md) layouts are supported
                      (skipping deprecated/).
@@ -140,8 +137,6 @@ skill_search_roots() {
     fi
   else
     printf '%s\n' "${REPO_ROOT}/vendor/mattpocock-skills/skills"
-    printf '%s\n' "${HOME}/.agents/skills"
-    printf '%s\n' "${HOME}/.gemini/config/skills"
   fi
 }
 

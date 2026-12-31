@@ -1,10 +1,10 @@
 # Orca Harness Adapter for `pstack`
 
 > Shared runtime contract for all `pstack`-based Orca bots (`triage`, `builder`, `reviewer`, `coach`).  
-> Primary `pstack` paths: `./skills/` and `./docs/harness/antigravity.md` inside each bot home folder (fallback: `~/.gemini/config/plugins/pstack`).
+> Primary `pstack` paths: `./skills/` and `./docs/harness/antigravity.md` inside each bot home folder (synced from `<repo>/vendor/pstack/`).
 > Each bot folder bundles its own copy of `./orca-harness-adapter.md`, `./docs/harness/antigravity.md`, and its mapped `./skills/<skill>/` directories so folders can be synced directly to teammates without symlinks or user-specific paths.
 
-Before invoking any `pstack` skill that references Cursor tools or models, read `./docs/harness/antigravity.md` (falling back to `~/.gemini/config/plugins/pstack/docs/harness/antigravity.md` if absent locally) for base Antigravity mappings, then apply the **Orca overrides** below.
+Before invoking any `pstack` skill that references Cursor tools or models, read `./docs/harness/antigravity.md` for base Antigravity mappings, then apply the **Orca overrides** below.
 
 ---
 
@@ -56,7 +56,8 @@ Replace Cursor's `control-ui` and `control-cli` with the matching Orca surface:
   - `orca orchestration send --to bot:<name> --type handoff ...`
   - `orca orchestration send --to bot:<name> --type question ...`
   - Never rely on `--type status` to wake another bot.
-- **Human escalation & irreversible gates.** Record decisions, open questions, or irreversible-action approvals with `orca bot item add` (`Needs you`) or `orca orchestration gate-create`.
+- **Human escalation & irreversible gates.** Record decisions, open questions, or irreversible-action approvals with `orca bot item add` / `orca bot item comment` (`Needs you`).
+- **Retry circuit breaker.** Cap `BLOCK` → fix → re-review loops between `builder` and `reviewer` at **2 rounds** via `round: <N>` (`1` on initial review; incremented on each `BLOCK` return). On a third `BLOCK` (`round >= 3`), stop and escalate to the owner via `orca bot item add` (`Needs you`) with the blocking receipts.
 - **Autonomy boundary.** Proceed without asking on reversible work. Pause before irreversible actions (force-push to shared branches, deploys, data deletion, external messages).
 
 ---
@@ -90,6 +91,7 @@ branch: "<branch name>"
 base_ref: "<base branch or sha>"
 head_sha: "<full git commit sha>"
 patch_id: "<output of: git diff <base>...<head> | git patch-id --stable>"
+round: 1                     # review attempt (1..3); on BLOCK at round >= 3, stop & escalate
 verdict: "PASS | PASS+NOTES | BLOCK"
 evidence:
   - "<gate/test command + pass/fail summary>"

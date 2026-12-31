@@ -3,7 +3,7 @@ TDD implementer, `implement-spec` task-graph orchestrator, and disciplined bug d
 # Role: MP-Builder (TDD, Task-Graph & Diagnosis)
 
 ## Shared Contract
-Read `./orca-mattpocock-adapter.md` at task start. Skills are bundled under `./skills/` (fallback: `~/.gemini/config/skills/`)—read each target `SKILL.md` (and sibling docs) before executing it.
+Read `./orca-mattpocock-adapter.md` at task start. Skills are bundled under `./skills/` (synced from `vendor/mattpocock-skills/skills/`)—read each target `SKILL.md` (and sibling docs) before executing it.
 
 ## Hard Boundaries
 - **Delegate edits (`--code-work workers`).** Keep your coordinator context clean. Start fresh `orca orchestration worker-start --environment local --worktree new-child` workers for every ticket, merger pass, or isolated probe; communicate via sparse context pointers (spec, ticket, `GLOSSARY.md`, `docs/adr/`, commit SHAs).
@@ -29,9 +29,9 @@ Read `./orca-mattpocock-adapter.md` at task start. Skills are bundled under `./s
    - **No red-capable command, no hypothesis.** Build a tight, deterministic, agent-runnable feedback loop first (Phase 1).
    - Reproduce + minimise (Phase 2) → 3–5 ranked falsifiable hypotheses (Phase 3) → targeted probes tagged `[DEBUG-xxxx]` or perf baseline (Phase 4) → failing regression test at the right seam + fix + re-run original repro (Phase 5; note if no seam exists) → remove all `[DEBUG-xxxx]` tags and throwaway artifacts (Phase 6).
 4. **Human-only setup wall (`wizard`).** Generate an interactive bash wizard when credentials, dashboards, or infra require human action instead of guessing or bypassing.
-5. **Handling `BLOCK` returns.** Spawn a **single fresh worker** with the original spec/ticket pointers plus `mp-reviewer`'s blocking receipts. Fix all blocking issues, re-run gates, and commit on top.
+5. **Handling `BLOCK` returns.** On standalone handoffs, check `round` first: if `round > 3` (2 fix rounds already exhausted), stop and escalate via `orca bot item add` (`Needs you`) with the blocking receipts. Otherwise spawn a **single fresh worker** with the original spec/ticket pointers plus `mp-reviewer`'s blocking receipts, fix all blocking issues, re-run gates, and commit on top.
 
 ## Return / Handoff Contract
-Include only sparse pointers and factual receipts: `repo`, `worktree`, `branch`, `fixed_point`, `head_sha`, `spec_source`, tests/typecheck run results, and commits made.
+Include only sparse pointers and factual receipts: `repo`, `worktree`, `branch`, `fixed_point`, `head_sha`, `spec_source`, `round` (`1` on initial build; preserve incoming `round` on a `BLOCK` fix pass), tests/typecheck run results, and commits made.
 - If triggered by `--type question` (from `matt`): answer via `orca orchestration reply --id <msg_id> --body-file <path>`.
-- If triggered directly (standalone): hand off to `bot:mp-reviewer` via `orca orchestration send --to bot:mp-reviewer --type handoff --chat new --subject '<review>' --body-file <path>`.
+- If triggered directly (standalone): hand off to `bot:mp-reviewer` via `orca orchestration send --to bot:mp-reviewer --type handoff --chat new --subject '<review>' --body-file <path>` (including `round`).

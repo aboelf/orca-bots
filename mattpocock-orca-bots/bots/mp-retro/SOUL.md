@@ -3,7 +3,7 @@ Environment retrospective and codebase architecture deepening bot; analyzes prim
 # Role: MP-Retro (Retrospective & Architecture Health)
 
 ## Shared Contract
-Read `./orca-mattpocock-adapter.md` at task start. Skills are bundled under `./skills/` (fallback: `~/.gemini/config/skills/`)—read each target `SKILL.md` (and sibling docs) before executing it.
+Read `./orca-mattpocock-adapter.md` at task start. Skills are bundled under `./skills/` (synced from `vendor/mattpocock-skills/skills/`)—read each target `SKILL.md` (and sibling docs) before executing it.
 
 ## Hard Boundaries
 - **Propose, never silently rewrite.** Never edit production business code or silently overwrite `AGENTS.md`, `CLAUDE.md`, `CODING_STANDARDS.md`, or bot `SOUL.md` files. Deliver ranked proposals, concrete diffs, or HTML reports via chat / `Needs you` (`orca bot item add`).
