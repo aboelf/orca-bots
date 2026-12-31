@@ -7,15 +7,25 @@
 - [`mattpocock-orca-bots/`](mattpocock-orca-bots/README.md)：基于 `mattpocock/skills` 的 **1+4 Bot 编队**（`matt`、`mp-planner`、`mp-builder`、`mp-reviewer`、`mp-retro`）
 - [`pstack-orca-bots/`](pstack-orca-bots/README.md)：基于 `backnotprop/pstack` 的 **4 Bot 编队**（`triage`、`builder`、`reviewer`、`coach`）
 
+## 上游依赖（本地 `vendor/`，已在 `.gitignore` 中忽略）
+
+脚本会优先读取项目根目录下的 `vendor/` 仓库（若不存在则回退至本机已安装目录）：
+
+```bash
+mkdir -p vendor
+git clone https://github.com/mattpocock/skills vendor/mattpocock-skills
+git clone https://github.com/backnotprop/pstack vendor/pstack
+```
+
 ## 快速开始
 
 在 Orca UI 中创建对应 Bot 后，执行脚本同步自包含配置副本（`SOUL.md`、适配契约与映射 skills）：
 
 ```bash
-# 同步 mattpocock 1+4 编队
+# 同步 mattpocock 1+4 编队（可先加 --dry-run 预检）
 cd mattpocock-orca-bots && ./scripts/configure-orca-bots.sh --copy-bundles
 
-# 同步 pstack 4-bot 编队
+# 同步 pstack 4-bot 编队（可先加 --dry-run 预检）
 cd pstack-orca-bots && ./scripts/configure-orca-bots.sh --copy-bundles
 ```
 
